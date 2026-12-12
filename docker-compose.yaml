@@ -120,7 +120,28 @@ services:
     volumes:
       - dn3-data:/data
 
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.3.66
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hw3-local-admin}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() FROM default.events' | grep -qx 10000000"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
 volumes:
+  clickhouse-data:
   nn-data:
   dn1-data:
   dn2-data:
