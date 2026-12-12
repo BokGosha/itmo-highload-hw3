@@ -140,7 +140,21 @@ services:
       retries: 20
       start_period: 60s
 
+  redis:
+    image: redis:7.4.2-bookworm
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/etc/redis/redis.conf:ro
+      - ./redis/load.sh:/scripts/load.sh:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
+  redis-data:
   clickhouse-data:
   nn-data:
   dn1-data:
